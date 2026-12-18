@@ -35,11 +35,11 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1. As an Engineer, we should write the code which is RESUABLE and has less redundancy so for each work we have a module so it can be repeatdly used by other parts.
 2.
 3.
-4.
-5.
+4. It tries for max 3 times and also gives response for failed respose. Also offline working verified.
+5. Only demo data is sent to the model and keys remain in local pc only.
 6.
-7.
+7. it can vary...
 8.
