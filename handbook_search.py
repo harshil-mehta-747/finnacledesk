@@ -67,7 +67,35 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    raise NotImplementedError("Module 2: fill in search()")
+    # Convert question to vector
+    query_vector = embed_question(question)
+    
+    # Open the ChromaDB collection
+    collection = open_collection()
+    
+    # Query for the TOP_K nearest passages
+    result = collection.query(
+        query_embeddings=[query_vector],
+        n_results=TOP_K
+    )
+    
+    # Build passage dicts with scores
+    passages = []
+    # Result structure: ids, distances, metadatas are lists of lists (one list per query)
+    # We sent one query, so we use index [0]
+    for rule_id, distance, metadata in zip(result["ids"][0], result["distances"][0], result["metadatas"][0]):
+        # Score is 1 - cosine_distance, clamped to [0, 1]
+        score = max(0, min(1, 1 - distance))
+        
+        passages.append({
+            "rule_id": metadata["rule_id"],
+            "title": metadata["title"],
+            "text": metadata["text"],
+            "source": metadata["source"],
+            "score": score
+        })
+    
+    return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
@@ -76,4 +104,19 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    raise NotImplementedError("Module 2: fill in found_rule_ids()")
+    # Extract all rule IDs from the reply
+    reply_ids = RULE_ID.findall(reply)
+    
+    # Create set of rule IDs that the search found (for fast O(1) lookup)
+    passage_ids = {p["rule_id"] for p in passages}
+    
+    # Keep only IDs that are in both: reply mentions them AND search found them
+    # Deduplicate: each ID appears once, in the order it first appears in reply
+    found = []
+    seen = set()
+    for rule_id in reply_ids:
+        if rule_id in passage_ids and rule_id not in seen:
+            found.append(rule_id)
+            seen.add(rule_id)
+    
+    return found
