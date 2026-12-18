@@ -35,11 +35,17 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
+MODULE-1
 1. As an Engineer, we should write the code which is RESUABLE and has less redundancy so for each work we have a module so it can be repeatdly used by other parts.
-2.
-3.
 4. It tries for max 3 times and also gives response for failed respose. Also offline working verified.
 5. Only demo data is sent to the model and keys remain in local pc only.
-6.
 7. it can vary...
-8.
+8. We are making AI Chatbot which is able to ans to some of our queries.
+
+Module-2
+2. We crosscheck with the handbook in the code and citations in ai's ans.
+6. Top-K frequent problem is solved using Priority Queue.
+8. We are building RAG based TOP-K retrieval of the queries from our handbook.
+
+
+
