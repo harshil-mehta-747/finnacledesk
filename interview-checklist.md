@@ -83,3 +83,19 @@ If no tool is requested, the graph ends. The process also stops when the maximum
 8. I implemented two main files: guard.py and agent.py.
 In guard.py, I implemented the refusal logic to prevent employees from requesting another employee's claims. In agent.py, I implemented the LangGraph workflow that connects the AI model with the MCP tools and controls the maximum number of AI calls.
 
+Module-4
+1. The chat page sends the request to handle(). The agent retrieves information using tools, but claim_rules.py makes the final claim decision. Each part has a separate responsibility, making the system easier to test and maintain.
+
+2. The AI extracts receipt details, but Python checks the financial rules. The decision is based on FIN-001, FIN-003 and FIN-008, not on instructions written on the receipt.
+
+3. The AI cannot approve claims by itself. The decide_claim() function in claim_rules.py checks the rules, and unclear claims go to manager review. Receipt instructions cannot override these checks.
+
+4. The existing Gemini code retries three times with increasing wait times. If all attempts fail, it returns an apology instead of crashing.
+
+5. The receipt image goes to Gemini to extract vendor, date and amount. The employee can correct these details. The actual financial decision is made by Python, not Gemini.
+
+6. I use a Python set containing normalised (vendor, date) pairs to detect duplicates. Set lookup takes average O(1) time, making it faster than checking every earlier claim individually.
+
+7. The cost depends on the input and output tokens used by Gemini. Response time depends on API calls and processing time. LangSmith helps track token usage, cost and latency.
+
+8. I implemented decide_claim() in claim_rules.py using Kiro. It checks meal limits, submission deadlines and duplicate claims. I followed the G.U.I.D.E. workflow, reviewed the generated code and verified it using tests.
