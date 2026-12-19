@@ -89,46 +89,39 @@ def clean_markdown(text: str) -> str:
 
 
 def split_into_rules(text: str) -> list[dict]:
-    """Split the handbook into rules: one passage per rule. (Module 2: yours to fill.)
-
-    Each rule starts with a heading that RULE_ID_PATTERN matches, for example "### **FIN-001 Meals**":
-    group 1 is the rule ID (FIN-001), group 2 the title (Meals). A rule's text runs from the end of its
-    heading to the start of the next heading (or to the end of the handbook), with spaces trimmed.
-
-    Return a list of dicts, in handbook order, each with:
-    rule_id, title, text, and full_content = f"{rule_id} {title}\n\n{text}" (the text that is embedded).
-    """
-    # Split by ### to get sections (each section starts with what comes after ###)
-    sections = text.split("###")
+    """Split handbook at rule headings, one rule per passage."""
     rules = []
     
-    # Skip the first element (content before the first ###)
-    for section in sections[1:]:
-        # Reconstruct the heading with ### to match the pattern
-        # Pattern expects: "### **FIN-001 Meals**"
-        heading_line = "###" + section
-        match = RULE_ID_PATTERN.match(heading_line)
-        
-        if match:
-            rule_id = match.group(1)
-            title = match.group(2)
-            
-            # Rule text is everything after the heading in the original section
-            # Find where the heading ends in the section (without the ###)
-            # The match was on "### " + section, so we need to remove "### " length
-            heading_in_section = section[:match.end() - 4]  # -4 for "### " prefix
-            rule_text = section[len(heading_in_section):].strip()
-            
-            # Build full_content for embedding: "RULE-ID Title\n\ntext"
-            full_content = f"{rule_id} {title}\n\n{rule_text}"
-            
-            rules.append({
-                "rule_id": rule_id,
-                "title": title,
-                "text": rule_text,
-                "full_content": full_content
-            })
+    # Find all rule headings with their positions
+    matches = list(RULE_ID_PATTERN.finditer(text))
     
+    if not matches:
+        logger.warning("No rule headings found in handbook")
+        return rules
+    
+    for i, match in enumerate(matches):
+        rule_id = match.group(1)
+        title = match.group(2).strip()
+        
+        # Extract rule text from this heading to the next heading (or end)
+        start_pos = match.end()
+        if i + 1 < len(matches):
+            end_pos = matches[i + 1].start()
+        else:
+            end_pos = len(text)
+        
+        rule_text = text[start_pos:end_pos].strip()
+        
+        rules.append({
+            "rule_id": rule_id,
+            "title": title,
+            "text": rule_text,
+            "full_content": f"{rule_id} {title}\n\n{rule_text}"
+        })
+        
+        logger.debug(f"Extracted rule: {rule_id} - {title} ({len(rule_text)} chars)")
+    
+    logger.info(f"Split handbook into {len(rules)} rules")
     return rules
 
 
