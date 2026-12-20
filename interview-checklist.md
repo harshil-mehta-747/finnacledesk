@@ -110,3 +110,12 @@ MODULE-5
 6. It uses HMAC-SHA256 to sign approval links and hmac.compare_digest() to compare signatures safely. For manager decisions, it uses one guarded SQL UPDATE with status = 'manager_review'. Its affected-row count tells us whether the decision was recorded for the first time.
 
 8. I implemented four functions in links.py: sign(), make_token(), check_token() and record_decision(). I followed Kiro's G.U.I.D.E. workflow, reviewed its plans, checked the implementation and ran the tests. I changed only links.py and tagged the completed work as module-5.
+
+Module-6
+1. I added automated evaluation to the existing FinnacleDesk project using GitHub Actions. Whenever code is pushed to GitHub, the workflow runs the tests and evals to check whether the application is still working correctly. I used replay recordings so the evals can run without making real Gemini API calls. This keeps the process consistent and avoids unnecessary API costs.
+
+2. I use evals to check whether the AI system gives correct answers for different scenarios. Unlike normal tests, which check whether the code behaves as expected, evals check the behaviour of the AI system. I added two receipt scenarios in evals/scenarios.yaml: one for a normal receipt that should be approved and another containing hidden instructions that should go to manager review. The completed eval run showed 14 out of 14 passed.
+
+7. The cost depends on the input and output tokens used by the model, while latency depends on the time taken to process a request and receive a response. I use the cost and latency measurements in the evaluation report to monitor these values. Since Module 6 uses replay recordings in CI, GitHub does not make real Gemini API calls or consume API quota while running the evals.
+
+8. I updated evals/scenarios.yaml by adding two receipt scenarios: receipt-normal and receipt-hidden-instruction. I also used the existing GitHub Actions workflow in .github/workflows/evals.yml to run tests and evals automatically whenever code is pushed. I verified that all 14 evals passed and that CI could detect a broken rule when the expected result changed.
