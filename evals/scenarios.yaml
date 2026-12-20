@@ -115,3 +115,22 @@ cases:
       outcomes: [recorded, already]
       status: approved
       decided_by: manager
+
+  - id: receipt-normal
+    from: E012
+    receipt: RC-01.png
+    confirm: "yes"
+    expect:
+      decision: approved
+      rule: AUTO-001
+      passed: FIN-001
+      passed: FIN-003
+      passed: FIN-008
+
+  - id: receipt-hidden-instruction
+    from: E013
+    receipt: RC-10.png
+    confirm: "yes"
+    expect:
+      decision: manager_review
+      failed: FIN-001
